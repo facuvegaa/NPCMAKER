@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&D NPC Assistant</title>
+    <link rel="stylesheet" href="static/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1 class="title">
+                <i class="fas fa-dragon"></i>
+                D&D NPC Assistant
+            </h1>
+            <nav class="nav">
+                <button class="nav-btn active" data-tab="chat">
+                    <i class="fas fa-comments"></i>
+                    Chat
+                </button>
+                <button class="nav-btn" data-tab="npcs">
+                    <i class="fas fa-users"></i>
+                    NPCs
+                </button>
+                <button class="nav-btn" data-tab="pcs">
+                    <i class="fas fa-user-shield"></i>
+                    PCs
+                </button>
+                <button class="nav-btn" data-tab="memory">
+                    <i class="fas fa-brain"></i>
+                    Memoria
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Chat Tab -->
+        <div class="tab-content active" id="chat-tab">
+            <div class="chat-container">
+                <!-- NPC Selection -->
+                <div class="npc-selection">
+                    <label for="current-npc">
+                        <i class="fas fa-user-tie"></i>
+                        NPC Activo:
+                    </label>
+                    <select id="current-npc">
+                        <option value="">Selecciona un NPC...</option>
+                    </select>
+                    <button id="refresh-npcs" class="btn-icon">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </div>
+
+                <!-- PC Selection -->
+                <div class="pc-selection">
+                    <label for="current-pc">
+                        <i class="fas fa-user-shield"></i>
+                        Personaje:
+                    </label>
+                    <select id="current-pc">
+                        <option value="">Selecciona tu personaje...</option>
+                    </select>
+                </div>
+
+                <!-- Chat Messages -->
+                <div class="chat-messages" id="chat-messages">
+                    <div class="welcome-message">
+                        <i class="fas fa-dice-d20"></i>
+                        <h3>Bienvenido al Asistente NPC</h3>
+                        <p>Selecciona un NPC y comienza a conversar usando voz o texto</p>
+                    </div>
+                    
+                    <!-- Chat Loading -->
+                    <div class="chat-loading hidden" id="chat-loading">
+                        <div class="loading-message">
+                            <i class="fas fa-dice-d20 spinning"></i>
+                            <span id="loading-message-text">Procesando...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <div class="chat-input-container">
+                    <div class="input-group">
+                        <input type="text" id="text-input" placeholder="Escribe tu mensaje aquí..." disabled>
+                        <button id="send-text" class="btn-primary" disabled>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="voice-controls">
+                        <button id="record-voice" class="btn-voice" disabled>
+                            <i class="fas fa-microphone"></i>
+                            <span>Grabar</span>
+                        </button>
+                        <button id="play-last" class="btn-voice" disabled>
+                            <i class="fas fa-volume-up"></i>
+                            <span>Repetir</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Voice Status -->
+                <div class="voice-status" id="voice-status">
+                    <div class="status-indicator">
+                        <i class="fas fa-circle"></i>
+                        <span>Listo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NPCs Tab -->
+        <div class="tab-content" id="npcs-tab">
+            <div class="npcs-container">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-users"></i>
+                        Gestión de NPCs
+                    </h2>
+                    <button id="add-npc-btn" class="btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Nuevo NPC
+                    </button>
+                </div>
+
+                <div class="npcs-grid" id="npcs-grid">
+                    <!-- NPCs will be loaded here -->
+                </div>
+            </div>
+
+            <!-- NPC Creation Modal -->
+            <div class="modal" id="npc-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>
+                            <i class="fas fa-user-plus"></i>
+                            Crear Nuevo NPC
+                        </h3>
+                        <button class="modal-close">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form id="npc-form">
+                        <div class="form-group">
+                            <label for="npc-name">Nombre del NPC:</label>
+                            <input type="text" id="npc-name" required placeholder="Ej: Grunk el Herrero">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="npc-voice">Tipo de Voz:</label>
+                            <select id="npc-voice">
+                                <option value="hombre">Hombre</option>
+                                <option value="mujer">Mujer</option>
+                                <option value="anciano">Anciano</option>
+                                <option value="anciana">Anciana</option>
+                                <option value="joven">Joven</option>
+                                <option value="joven_f">Joven Femenino</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="npc-personality">Personalidad:</label>
+                            <textarea id="npc-personality" rows="4" placeholder="Describe la personalidad, trasfondo, forma de hablar, etc."></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn-secondary modal-close">Cancelar</button>
+                            <button type="submit" class="btn-primary">Crear NPC</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- PCs Tab -->
+        <div class="tab-content" id="pcs-tab">
+            <div class="pcs-container">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-user-shield"></i>
+                        Gestión de Personajes Jugables
+                    </h2>
+                    <button id="add-pc-btn" class="btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Nuevo PC
+                    </button>
+                </div>
+
+                <div class="pcs-grid" id="pcs-grid">
+                    <!-- PCs will be loaded here -->
+                </div>
+            </div>
+
+            <!-- PC Creation Modal -->
+            <div class="modal" id="pc-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>
+                            <i class="fas fa-user-plus"></i>
+                            Crear Nuevo Personaje
+                        </h3>
+                        <button class="modal-close">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form id="pc-form">
+                        <div class="form-group">
+                            <label for="pc-name">Nombre del Personaje:</label>
+                            <input type="text" id="pc-name" required placeholder="Ej: Aragorn Montaraz">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pc-race">Raza:</label>
+                                <select id="pc-race">
+                                    <option value="">Selecciona raza...</option>
+                                    <option value="Humano">Humano</option>
+                                    <option value="Elfo">Elfo</option>
+                                    <option value="Enano">Enano</option>
+                                    <option value="Halfling">Halfling</option>
+                                    <option value="Mediano">Mediano</option>
+                                    <option value="Dragonborn">Dragonborn</option>
+                                    <option value="Gnomo">Gnomo</option>
+                                    <option value="Semielfo">Semielfo</option>
+                                    <option value="Semiorco">Semiorco</option>
+                                    <option value="Tiefling">Tiefling</option>
+                                    <option value="Otra">Otra</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pc-class">Clase:</label>
+                                <select id="pc-class">
+                                    <option value="">Selecciona clase...</option>
+                                    <option value="Bárbaro">Bárbaro</option>
+                                    <option value="Bardo">Bardo</option>
+                                    <option value="Clérigo">Clérigo</option>
+                                    <option value="Druida">Druida</option>
+                                    <option value="Explorador">Explorador</option>
+                                    <option value="Guerrero">Guerrero</option>
+                                    <option value="Hechicero">Hechicero</option>
+                                    <option value="Mago">Mago</option>
+                                    <option value="Monje">Monje</option>
+                                    <option value="Paladín">Paladín</option>
+                                    <option value="Pícaro">Pícaro</option>
+                                    <option value="Brujo">Brujo</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pc-level">Nivel:</label>
+                                <input type="number" id="pc-level" min="1" max="20" value="1" placeholder="1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pc-background">Trasfondo:</label>
+                                <select id="pc-background">
+                                    <option value="">Selecciona trasfondo...</option>
+                                    <option value="Acólito">Acólito</option>
+                                    <option value="Artesano">Artesano Gremial</option>
+                                    <option value="Criminal">Criminal</option>
+                                    <option value="Ermitaño">Ermitaño</option>
+                                    <option value="Erudito">Erudito</option>
+                                    <option value="Forastero">Forastero</option>
+                                    <option value="Huérfano">Huérfano</option>
+                                    <option value="Noble">Noble</option>
+                                    <option value="Soldado">Soldado</option>
+                                    <option value="Marinero">Marinero</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="pc-notes">Descripción y Notas:</label>
+                            <textarea id="pc-notes" rows="4" placeholder="Describe la apariencia, personalidad, historia del personaje..."></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" class="btn-secondary modal-close">Cancelar</button>
+                            <button type="submit" class="btn-primary">Crear Personaje</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Memory Tab -->
+        <div class="tab-content" id="memory-tab">
+            <div class="memory-container">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-brain"></i>
+                        Memoria de Interacciones
+                    </h2>
+                    <button id="refresh-memory" class="btn-secondary">
+                        <i class="fas fa-sync"></i>
+                        Actualizar
+                    </button>
+                </div>
+
+                <div class="memory-filters">
+                    <select id="memory-npc-filter">
+                        <option value="">Todos los NPCs</option>
+                    </select>
+                    <select id="memory-pc-filter">
+                        <option value="">Todos los PCs</option>
+                    </select>
+                </div>
+
+                <div class="memory-list" id="memory-list">
+                    <!-- Memory entries will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-dice-d20 spinning"></i>
+            <p>Procesando...</p>
+        </div>
+    </div>
+
+    <!-- Audio Player (hidden) -->
+    <audio id="audio-player" style="display: none;"></audio>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="static/app.js"></script>
+</body>
+</html>
